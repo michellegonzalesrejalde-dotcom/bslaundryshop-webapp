@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beshies Laundry POS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="login-overlay" class="login-screen">
+    <div class="login-card">
+        <div class="brand-header-login">
+            <h2 class="brand-title">Beshies Laundry</h2>
+            <small>Staff Login</small>
+        </div>
+        <div class="login-body">
+            <label>Beshie Name</label>
+            <input type="text" id="loginUser" placeholder="Username">
+            <label>Secret Code</label>
+            <input type="password" id="loginPass" placeholder="••••">
+            <button class="btn-charge" onclick="checkLogin()">UNLOCK POS</button>
+             <button class="btn-clear" onclick="showSignup()">Create Account</button>
+            <p id="loginError" style="display:none; color:red; margin-top:10px;">❌ Invalid Code!</p>
+        </div>
+    </div>
+</div>
+<div id="signup-overlay" class="login-screen" style="display:none;">
+    <div class="login-card">
+        <div class="brand-header-login">
+            <h2 class="brand-title">Beshies Laundry</h2>
+            <small>Staff Sign Up</small>
+        </div>
+
+        <div class="login-body">
+            <label>Full Name</label>
+            <input type="text" id="signupName" placeholder="Enter your name">
+
+            <label>Password</label>
+            <input type="password" id="signupPass" placeholder="Enter password">
+
+            <button class="btn-charge" onclick="registerStaff()">SIGN UP</button>
+
+            <button class="btn-clear" onclick="backToLogin()">Submit</button>
+        </div>
+    </div>
+</div>
+<div class="sidebar">
+    <div class="brand-header">
+        <h2 class="brand-title">Beshies Laundry</h2>
+        <small>Clean & Fab, Beshie!</small>
+    </div>
+    <div class="nav-item active" onclick="showView('register', this)">👤 Customer Info</div>
+    <div class="nav-item" onclick="showView('sales', this)">🧺 Sales / POS</div>
+    <div class="nav-item" onclick="showView('inventory', this)">📦 Inventory</div>
+    <div class="nav-item" onclick="showView('receipts', this)">🧾 Receipt History</div>
+    <div class="nav-item" onclick="showView('customerDatabase', this)">👥 My Beshies</div>
+    <div class="nav-item" onclick="showView('reports', this)">📊 Reports</div>
+    <div class="nav-item logout-btn" onclick="logout()">🔒 Logout</div>
+</div>
+
+<main class="main-content">
+    <div id="register" class="view-section active">
+        <div class="data-card">
+            <h3>New Customer Registration</h3>
+            <div class="input-group">
+                <label>Full Name:</label>
+                <input type="text" id="custName" placeholder="Enter name">
+                <label>Phone Number:</label>
+                <input type="tel" id="custPhone" placeholder="09XXXXXXXXX" maxlength="11" inputmode="numeric"oninput="this.value = this.value.replace(/[^0-9]/g, '')"/>
+                <label>Address:</label>
+                <input type="text" id="custAddress" placeholder="Enter address">
+            </div>
+            <button class="btn-charge" onclick="saveCustomerInfo()">Register & Start Order</button>
+        </div>
+    </div>
+
+    <div id="sales" class="view-section">
+        <div class="sales-container">
+            <div class="item-grid">
+                <div class="service-card" onclick="openKgModal('Wash (Regular)', 60)">
+                  <img src="wash.jpg" alt="Wash Service" class="service-img">
+                  <strong>Wash</strong><span>₱60.00 / kg</span>
+                </div>
+                
+                <div class="service-card" onclick="openKgModal('Dry (Regular)', 70)">
+                    <img src="dry.jpg" alt="Dry Service" class="service-img">
+                    <strong>Dry</strong><span>₱70.00 / kg</span>
+                </div>
+
+                <div class="service-card" onclick="openDetergentModal()">
+                    <img src="detergent.jpg" alt="Detergent Service" class="service-img">
+                    <strong>Detergent</strong>
+                </div>
+                <div class="service-card" onclick="openFabconModal('Fabcon')">
+                   <img src="fabcon.jpg" alt="Fabcon Service" class="service-img">
+                   <strong>Fabric Conditioner</strong>
+                </div>
+                <div class="service-card" onclick="addToCart('Drop-off Fee', 50)">
+                    <img src="drop-off.jpg" alt="Drop-off Service" class="service-img">
+                    <strong>Drop off</strong><span>₱50.00</span>
+                </div>
+            </div>
+
+            <div id="kgModal" class="modal">
+               <div class="modal-content">
+                  <h2 id="serviceName">Service</h2>
+                  <p>Price per KG: ₱<span id="pricePerKg">0</span></p>
+                  <input type="number" id="kgInput" value="1" min="0.5" step="0.5" oninput="updateKgTotal()">
+                  <h3>Total: ₱<span id="kgTotal">0</span></h3>
+
+                  <button class="btn-confirm" onclick="confirmKg()">Add to Cart</button>
+                  <button class="btn-cancel" onclick="closeKgModal()">Cancel</button>
+               </div>
+            </div>
+
+            <div id="detergentModal" class="modal">
+               <div class="modal-content">
+                   <h2>Choose Detergent</h2>
+                   <div class="det-card" onclick="selectDetergent('Ariel', 20)"><img src="ariel.jpg">
+                      <div><strong>Ariel</strong>
+                          <p>Premium Clean - ₱20</p>
+                      </div>
+                   </div>
+                   <div class="det-card" onclick="selectDetergent('Surf', 10)"><img src="surf.jpg">
+                      <div><strong>Surf</strong>
+                          <p>Budget Wash - ₱10</p>
+                      </div>
+                   </div>
+                   <div class="det-card" onclick="selectDetergent('Tide', 20)"><img src="tide.jpg">
+                      <div><strong>Tide</strong>
+                          <p>Heavy Duty - ₱20</p>
+                      </div>
+                   </div>
+                   <div class="det-card" onclick="selectDetergent('Breeze', 15)"><img src="breeze.png">
+                      <div><strong>Breeze</strong>
+                          <p>Fresh Scent - ₱15</p>
+                      </div>
+                   </div>
+                   <div class="det-card" onclick="selectDetergent('Champion', 15)"><img src="champion.png">
+                      <div><strong>Champion</strong>
+                          <p>Local Friendly - ₱15</p>
+                      </div>
+                   </div>
+                     <button class="btn-cancel" onclick="closeDetergentModal()">Cancel</button>
+               </div>
+           </div>
+
+           <div id="fabconModal" class="modal">
+               <div class="modal-content">
+                   <h2>Choose Fabric Conditioner</h2>
+                   <div class="det-card" data-name="Downy" onclick="selectFabcon('Downy', 10)"><img src="downy.jpg">
+                      <div>
+                         <strong>Downy</strong>
+                         <p>Premium Soft - ₱10</p>
+                      </div>
+                   </div>
+                   <div class="det-card" data-name="Surf Fabcon" onclick="selectFabcon('Surf Fabcon', 10)"><img src="surffabcon.jpg">
+                        <div>
+                          <strong>Surf Fabcon</strong>
+                          <p>Blossom Fresh and Antibacterial - ₱10</p>
+                        </div>
+                   </div>
+                   <div class="det-card" data-name="Del Fabcon" onclick="selectFabcon('Del Fabcon', 10)"><img src="del.png">
+                        <div>
+                           <strong>Del Fabcon</strong>
+                           <p>Gentle Protect, Lavender - ₱10</p>
+                       </div>
+                   </div>
+                   <div class="det-card" data-name="Champion Fabcon" onclick="selectFabcon('Champion Fabcon', 10)"><img src="championfabcon.jpg">
+                        <div>
+                          <strong>Champion Fabcon</strong>
+                          <p>Fresh Day, Pink Fresh, Blue Serenity - ₱10</p>
+                        </div>
+                   </div>
+
+                   <button class="btn-cancel" onclick="closeFabconModal()">Cancel</button>
+               </div>
+           </div>
+
+            <div class="ticket-area">
+                <div class="ticket-header">
+                    <span id="currentCustDisp">Walk-in Customer</span>
+                </div>
+                <div class="ticket-items" id="cartList">
+                    <p class="empty-cart">Beshie, add some items!</p>
+                </div>
+                <div class="ticket-footer">
+                    <div class="total-row"><span>Total</span><span id="totalDisplay">₱0.00</span></div>
+                    <button class="btn-charge" onclick="processTransaction()">CHARGE & PRINT</button>
+                    <button class="btn-clear" onclick="clearCart()">Clear</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="inventory" class="view-section">
+                 <div id="historySection" class="inventory-container">
+                        <div class="inventory-report-section">
+                           <div class="inventory-report-cards">
+                                <button class="report-card" onclick="generateInventoryReport('daily', this)">Daily</button>
+                                <button class="report-card" onclick="generateInventoryReport('weekly', this)">Weekly</button>
+                                <button class="report-card" onclick="generateInventoryReport('monthly', this)">Monthly</button>
+                          </div>
+
+                            <!-- HISTORY OUTPUT (MOVE OUTSIDE BUTTON ROW) -->
+                            <div class="inventory-history-box">
+                               <h3 id="report-title">Inventory History</h3>
+                               <div id="report-body"></div>
+                           </div>
+                     </div>
+                        <button class="btn-clear" onclick="showInventorySupply()">⬅ Back to Inventory</button>
+                 </div>
+    
+
+            <div id="supplySection" class="data-card">
+               <h2>Supplies Inventory</h2>
+
+                <!-- ADD STOCK FORM -->
+                 <div class="inventory-form" style="display: flex; gap: 10px; margin-bottom: 20px;">
+                     <input type="text" id="invItemName" placeholder="Item Name">
+                     <input type="number" id="invItemQty" placeholder="Qty">
+                     <button class="btn-charge" onclick="addInventoryItem()">Add Stock</button>
+                     <button class="btn-charge" onclick="showInventoryHistory()">View Inventory History</button>
+                 </div>
+
+                 
+
+                <!-- INVENTORY TABLE -->
+                <table class="data-table">
+                   <thead>
+                       <tr>
+                         <th>Item</th>
+                         <th>Stock</th>
+                         <th>Status</th>
+                         <th>Action</th>
+                         <th>Date Added</th>
+                      </tr>
+                  </thead>
+                  <tbody id="inventoryBody"></tbody>
+               </table>
+           </div>
+    </div>
+
+   <div id="reports" class="view-section">
+      <div class="data-card">
+        <h3>Summary Report</h3>
+
+        <!-- BUTTONS -->
+        <div style="display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+
+           <button class="btn-charge summary-btn" onclick="generateSummary('daily', this)">Daily</button>
+           <button class="btn-charge summary-btn" onclick="generateSummary('weekly', this)">Weekly</button>
+           <button class="btn-charge summary-btn" onclick="generateSummary('monthly', this)">Monthly</button>
+           <button class="btn-charge summary-btn" onclick="generateSummary('yearly', this)">Yearly</button>
+           <button class="btn-charge" style="background:#28a745" onclick="downloadCSV()">📊 Download CSV</button>
+       </div>
+
+        <!-- SUMMARY CARDS -->
+        <div class="summary-grid">
+            <div class="summary-card">
+                <h4>Total Sales</h4>
+                <h2 id="totalSales">₱0.00</h2>
+            </div>
+
+            <div class="summary-card">
+                <h4>Income</h4>
+                <h2 id="totalIncome">₱0.00</h2>
+            </div>
+
+            <div class="summary-card">
+                <h4>Transactions</h4>
+                <h2 id="totalTransactions">0</h2>
+            </div>
+        </div>
+
+        <!-- REPORT OUTPUT -->
+        <div id="summary-report" class="report-box">
+            <h4 id="summary-title">Select Period</h4>
+            <!-- TABLE -->
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Staff Name</th>
+                        <th>Customer Name</th>
+                        <th>Date</th>
+                        <th>Sale</th>
+                    </tr>
+                </thead>
+                <tbody id="summary-body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+
+    <div id="receipts" class="view-section">
+        <div class="data-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>Transaction History</h2>
+                <h3 id="grandTotalDisplay">Total Sales: ₱0.00</h3>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Date</th><th>Customer</th><th>Total</th><th>Action</th></tr>
+                </thead>
+                <tbody id="receiptTableBody"></tbody>
+            </table>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <button class="btn-delete-all" onclick="deleteAllHistory()">🗑️ Delete All History</button>
+        </div>
+    </div>
+
+    <div id="customerDatabase" class="view-section">
+        <div class="data-card">
+            <h2>My Beshies (Customer Database)</h2>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Customer Name</th>
+                        <th>Phone No.</th>
+                        <th>Address</th>
+                        <th>History</th>
+                    </tr>
+                </thead>
+                <tbody id="customerDatabaseBody"></tbody>
+            </table>
+        </div>
+    </div>
+    <div id="customerHistoryModal" class="modal">
+
+  <div class="modal-content" style="max-width:700px;">
+
+    <span
+      class="close"
+      onclick="closeCustomerHistory()">
+
+      &times;
+
+    </span>
+
+    <h2 id="customerHistoryTitle">
+      Customer History
+    </h2>
+
+    <table class="history-table">
+
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Total</th>
+          <th>Payment</th>
+          <th>Change</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody id="customerHistoryBody"></tbody>
+
+    </table>
+
+  </div>
+
+</div>
+
+    
+    
+
+
+    
+</main>
+
+<div id="receiptModal" class="modal">
+    <div class="modal-content">
+
+        <div id="receipt-slip">
+
+            <!-- STORE -->
+            <h3 style="margin:0; text-align:center;">BESHIES LAUNDRY</h3>
+            <p style="font-size:12px; text-align:center;">128 San Guillermo St. Muntinlupa</p>
+            <hr style="border:1px dashed #ccc;">
+
+            <!-- DATE -->
+            <div style="display:flex; justify-content:space-between; font-size:12px;">
+                <span>DATE:</span>
+                <span id="slipDate"></span>
+            </div>
+
+            <!-- 👨‍💼 STAFF -->
+            <div style="display:flex; justify-content:space-between; font-size:12px;">
+               <span>STAFF:</span>
+               <span id="slipStaff"></span>
+           </div>
+            <hr style="border:1px dashed #ccc;">
+
+            <!-- ITEMS -->
+            <div
+                id="slipItemsList"
+                style="text-align:center; margin:15px 0;">
+            </div>
+            <hr style="border:1px dashed #ccc;">
+
+            <!-- TOTAL -->
+            <div class="total-row" style="text-align:center;">
+                <div>
+                    <strong>TOTAL:</strong>
+                    <strong id="slipTotal">₱0.00</strong>
+                </div>
+            </div>
+
+            <hr style="border:1px dashed #ccc;">
+
+            <!-- PAYMENT -->
+            <div style="display:flex; justify-content:space-between; margin-top:10px;">
+                <strong>PAYMENT</strong>
+
+                <input
+                    type="number"
+                    id="slipPayment"
+                    style="width:120px; text-align:right;"
+                    oninput="updatePaymentDisplay(); calculateChange()"
+                >
+
+                <span id="slipPaymentText" style="display:none;">
+                    ₱0.00
+                </span>
+            </div>
+
+            <!-- CHANGE -->
+            <div style="display:flex; justify-content:space-between; margin-top:10px;">
+                <strong>CHANGE</strong>
+                <strong id="slipChange">₱0.00</strong>
+            </div>
+
+        </div>
+
+        <!-- BUTTONS -->
+        <div style="
+            margin-top:20px;
+            display:flex;
+            gap:10px;
+            justify-content:center;
+        ">
+            <button class="btn-charge" onclick="handlePrint()">
+                Print
+            </button>
+
+            <button class="btn-clear" onclick="closeModal()">
+                Close
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+  // Auto-detect API base so it works on any host/port/path.
+  // Example: if page is /beshies-pos/index.html -> API base becomes /beshies-pos/backend/api
+  const parts = window.location.pathname.split('/').filter(Boolean);
+  const appRoot = parts.length ? '/' + parts[0] : '';
+  window.API_BASE = appRoot + '/backend/api/';
+</script>
+<script src="script.js"></script>
+</body>
+</html>
